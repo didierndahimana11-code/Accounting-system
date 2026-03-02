@@ -3,13 +3,13 @@ import { api } from "@shared/routes";
 import type { UpdateBusinessProfileRequest } from "@shared/schema";
 import { z } from "zod";
 
-function parseWithLogging<T>(schema: { safeParse: (d: unknown) => any }, data: unknown, label: string): T {
+function parseWithLogging<T extends z.ZodTypeAny>(schema: T, data: unknown, label: string): z.infer<T> {
   const result = schema.safeParse(data);
   if (!result.success) {
     console.error(`[Zod] ${label} validation failed:`, result.error.format());
     throw result.error;
   }
-  return result.data as T;
+  return result.data;
 }
 
 export function useBusinessProfile() {
@@ -37,7 +37,7 @@ export function useUpdateBusinessProfile() {
       if (!res.ok) {
         if (res.status === 400) {
           const err = parseWithLogging(api.settings.businessProfile.update.responses[400], await res.json(), "settings.businessProfile.update.400");
-          throw new Error(err.message);
+          throw new Error((err as any).message);
         }
         throw new Error("Failed to update business profile");
       }

@@ -189,7 +189,7 @@ export default function InventoryPage() {
                 Add movement
               </Button>
             </DialogTrigger>
-            <DialogContent className="rounded-3xl">
+            <DialogContent className="rounded-3xl max-h-[90vh] flex flex-col">
               <DialogHeader>
                 <DialogTitle className="text-2xl">Inventory movement</DialogTitle>
               </DialogHeader>
@@ -205,7 +205,7 @@ export default function InventoryPage() {
                     toast({ title: "Failed to log movement", description: (e as Error).message, variant: "destructive" });
                   }
                 })}
-                className="grid gap-4"
+                className="grid gap-4 overflow-y-auto flex-1"
                 data-testid="inventory-movement-form"
               >
                 <div className="grid gap-2">
@@ -317,7 +317,7 @@ export default function InventoryPage() {
                 Add product
               </Button>
             </DialogTrigger>
-            <DialogContent className="rounded-3xl">
+            <DialogContent className="rounded-3xl max-h-[90vh] flex flex-col">
               <DialogHeader>
                 <DialogTitle className="text-2xl">{editProduct ? "Edit product" : "New product"}</DialogTitle>
               </DialogHeader>
@@ -337,7 +337,7 @@ export default function InventoryPage() {
                     toast({ title: "Save failed", description: (e as Error).message, variant: "destructive" });
                   }
                 })}
-                className="grid gap-4"
+                className="grid gap-4 overflow-y-auto flex-1"
                 data-testid="inventory-product-form"
               >
                 <div className="grid gap-2">

@@ -5,13 +5,15 @@ import type {
   UpdateTransactionRequest,
 } from "@shared/schema";
 
-function parseWithLogging<T>(schema: { safeParse: (d: unknown) => any }, data: unknown, label: string): T {
+import { z } from "zod";
+
+function parseWithLogging<T extends z.ZodTypeAny>(schema: T, data: unknown, label: string): z.infer<T> {
   const result = schema.safeParse(data);
   if (!result.success) {
     console.error(`[Zod] ${label} validation failed:`, result.error.format());
     throw result.error;
   }
-  return result.data as T;
+  return result.data;
 }
 
 function buildQueryString(input?: Record<string, unknown>) {
@@ -40,7 +42,7 @@ export function useTransactions(input?: z.infer<typeof api.finance.transactions.
 }
 
 // z is only used for typing above; keep it local to avoid widening imports elsewhere.
-import { z } from "zod";
+// z is imported at top
 
 export function useCreateTransaction() {
   const qc = useQueryClient();
@@ -56,7 +58,7 @@ export function useCreateTransaction() {
       if (!res.ok) {
         if (res.status === 400) {
           const err = parseWithLogging(api.finance.transactions.create.responses[400], await res.json(), "finance.transactions.create.400");
-          throw new Error(err.message);
+          throw new Error((err as any).message);
         }
         throw new Error("Failed to create transaction");
       }
@@ -83,11 +85,11 @@ export function useUpdateTransaction() {
       if (!res.ok) {
         if (res.status === 400) {
           const err = parseWithLogging(api.finance.transactions.update.responses[400], await res.json(), "finance.transactions.update.400");
-          throw new Error(err.message);
+          throw new Error((err as any).message);
         }
         if (res.status === 404) {
           const err = parseWithLogging(api.finance.transactions.update.responses[404], await res.json(), "finance.transactions.update.404");
-          throw new Error(err.message);
+          throw new Error((err as any).message);
         }
         throw new Error("Failed to update transaction");
       }
@@ -108,7 +110,7 @@ export function useDeleteTransaction() {
       if (!res.ok) {
         if (res.status === 404) {
           const err = parseWithLogging(api.finance.transactions.delete.responses[404], await res.json(), "finance.transactions.delete.404");
-          throw new Error(err.message);
+          throw new Error((err as any).message);
         }
         throw new Error("Failed to delete transaction");
       }

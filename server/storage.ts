@@ -39,7 +39,7 @@ import {
   type UpdateSupplierRequest,
   type UpdateTransactionRequest,
 } from "@shared/schema";
-import { and, desc, eq, gte, ilike, lte, or, sql } from "drizzle-orm";
+import { and, desc, eq, gte, like, lte, or, sql } from "drizzle-orm";
 
 function toIsoDate(d: Date): string {
   return d.toISOString().slice(0, 10);
@@ -69,8 +69,8 @@ export interface IStorage {
     toDate?: string;
     search?: string;
   }): Promise<TransactionResponse[]>;
-  createTransaction(input: CreateTransactionRequest & { amount: number }): Promise<TransactionResponse>;
-  updateTransaction(id: number, updates: UpdateTransactionRequest & { amount?: number }): Promise<TransactionResponse | undefined>;
+  createTransaction(input: Omit<CreateTransactionRequest, "amount"> & { amount: number }): Promise<TransactionResponse>;
+  updateTransaction(id: number, updates: Omit<UpdateTransactionRequest, "amount"> & { amount?: number }): Promise<TransactionResponse | undefined>;
   deleteTransaction(id: number): Promise<boolean>;
 
   getProfitAndLoss(input?: { fromDate?: string; toDate?: string }): Promise<ProfitAndLossResponse>;
@@ -126,12 +126,12 @@ export interface IStorage {
 export class DatabaseStorage implements IStorage {
   async getDashboardSummary(): Promise<DashboardSummaryResponse> {
     const [incomeRow] = await db
-      .select({ sum: sql<string | null>`coalesce(sum(${transactions.amount}), 0)` })
+      .select({ sum: sql<number>`coalesce(sum(${transactions.amount}), 0)` })
       .from(transactions)
       .where(eq(transactions.type, "income"));
 
     const [expenseRow] = await db
-      .select({ sum: sql<string | null>`coalesce(sum(${transactions.amount}), 0)` })
+      .select({ sum: sql<number>`coalesce(sum(${transactions.amount}), 0)` })
       .from(transactions)
       .where(eq(transactions.type, "expense"));
 
@@ -172,8 +172,8 @@ export class DatabaseStorage implements IStorage {
     if (search) {
       filters.push(
         or(
-          ilike(transactions.description, `%${search}%`),
-          ilike(transactions.category, `%${search}%`),
+          like(transactions.description, `%${search}%`),
+          like(transactions.category, `%${search}%`),
         )!,
       );
     }
@@ -188,13 +188,13 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createTransaction(
-    input: CreateTransactionRequest & { amount: number },
+    input: Omit<CreateTransactionRequest, "amount"> & { amount: number },
   ): Promise<TransactionResponse> {
     const [created] = await db
       .insert(transactions)
       .values({
         ...input,
-        amount: String(input.amount),
+        amount: input.amount,
         txnDate: String(input.txnDate).slice(0, 10),
       })
       .returning();
@@ -203,14 +203,13 @@ export class DatabaseStorage implements IStorage {
 
   async updateTransaction(
     id: number,
-    updates: UpdateTransactionRequest & { amount?: number },
+    updates: Omit<UpdateTransactionRequest, "amount"> & { amount?: number },
   ): Promise<TransactionResponse | undefined> {
     const [updated] = await db
       .update(transactions)
       .set({
         ...updates,
-        amount:
-          typeof updates.amount === "number" ? String(updates.amount) : undefined,
+        amount: typeof updates.amount === "number" ? updates.amount : undefined,
         txnDate:
           typeof updates.txnDate === "string"
             ? updates.txnDate.slice(0, 10)
@@ -244,12 +243,12 @@ export class DatabaseStorage implements IStorage {
     );
 
     const [incomeRow] = await db
-      .select({ sum: sql<string | null>`coalesce(sum(${transactions.amount}), 0)` })
+      .select({ sum: sql<number>`coalesce(sum(${transactions.amount}), 0)` })
       .from(transactions)
       .where(and(whereRange, eq(transactions.type, "income")));
 
     const [expenseRow] = await db
-      .select({ sum: sql<string | null>`coalesce(sum(${transactions.amount}), 0)` })
+      .select({ sum: sql<number>`coalesce(sum(${transactions.amount}), 0)` })
       .from(transactions)
       .where(and(whereRange, eq(transactions.type, "expense")));
 
@@ -286,7 +285,7 @@ export class DatabaseStorage implements IStorage {
 
     const [inventoryRow] = await db
       .select({
-        value: sql<string | null>`coalesce(sum((${products.unitCost})::numeric * ${products.stockQuantity}), 0)`,
+        value: sql<number>`coalesce(sum(${products.unitCost} * ${products.stockQuantity}), 0)`,
       })
       .from(products);
 
@@ -368,7 +367,7 @@ export class DatabaseStorage implements IStorage {
 
     const search = typeof input?.search === "string" ? input.search.trim() : "";
     if (search) {
-      filters.push(or(ilike(products.name, `%${search}%`), ilike(products.sku, `%${search}%`))!);
+      filters.push(or(like(products.name, `%${search}%`), like(products.sku, `%${search}%`))!);
     }
 
     if (typeof input?.categoryId === "number") {
@@ -402,9 +401,9 @@ export class DatabaseStorage implements IStorage {
       .insert(products)
       .values({
         ...input,
-        unitCost: typeof (input as any).unitCost === "number" ? String((input as any).unitCost) : (input as any).unitCost,
-        unitPrice: typeof (input as any).unitPrice === "number" ? String((input as any).unitPrice) : (input as any).unitPrice,
-      } as any)
+        unitCost: toNumber(input.unitCost ?? 0),
+        unitPrice: toNumber(input.unitPrice ?? 0),
+      })
       .returning();
     return created;
   }
@@ -413,19 +412,13 @@ export class DatabaseStorage implements IStorage {
     id: number,
     updates: UpdateProductRequest,
   ): Promise<ProductResponse | undefined> {
+    const setValues: any = { ...updates };
+    if (updates.unitCost !== undefined) setValues.unitCost = toNumber(updates.unitCost);
+    if (updates.unitPrice !== undefined) setValues.unitPrice = toNumber(updates.unitPrice);
+
     const [updated] = await db
       .update(products)
-      .set({
-        ...(updates as any),
-        unitCost:
-          typeof (updates as any).unitCost === "number"
-            ? String((updates as any).unitCost)
-            : (updates as any).unitCost,
-        unitPrice:
-          typeof (updates as any).unitPrice === "number"
-            ? String((updates as any).unitPrice)
-            : (updates as any).unitPrice,
-      } as any)
+      .set(setValues)
       .where(eq(products.id, id))
       .returning();
     return updated;
@@ -468,14 +461,14 @@ export class DatabaseStorage implements IStorage {
   async createInventoryMovement(
     input: CreateInventoryMovementRequest,
   ): Promise<InventoryMovementResponse> {
-    const movementDate = String((input as any).movementDate).slice(0, 10);
+    const movementDate = String(input.movementDate).slice(0, 10);
 
     const [created] = await db
       .insert(inventoryMovements)
       .values({
         ...input,
         movementDate,
-      } as any)
+      })
       .returning();
 
     const existing = await this.getProduct(input.productId);
@@ -548,14 +541,14 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createSale(input: CreateSaleRequest): Promise<SaleResponse> {
-    const saleDate = String((input as any).saleDate).slice(0, 10);
+    const saleDate = String(input.saleDate).slice(0, 10);
     const [created] = await db
       .insert(sales)
       .values({
         ...input,
         saleDate,
-        totalAmount: typeof (input as any).totalAmount === "number" ? String((input as any).totalAmount) : (input as any).totalAmount,
-      } as any)
+        totalAmount: toNumber(input.totalAmount ?? 0),
+      })
       .returning();
     return created;
   }
@@ -564,19 +557,13 @@ export class DatabaseStorage implements IStorage {
     id: number,
     updates: UpdateSaleRequest,
   ): Promise<SaleResponse | undefined> {
+    const setValues: any = { ...updates };
+    if (updates.saleDate) setValues.saleDate = String(updates.saleDate).slice(0, 10);
+    if (updates.totalAmount !== undefined) setValues.totalAmount = toNumber(updates.totalAmount);
+
     const [updated] = await db
       .update(sales)
-      .set({
-        ...(updates as any),
-        saleDate:
-          typeof (updates as any).saleDate === "string"
-            ? (updates as any).saleDate.slice(0, 10)
-            : undefined,
-        totalAmount:
-          typeof (updates as any).totalAmount === "number"
-            ? String((updates as any).totalAmount)
-            : (updates as any).totalAmount,
-      } as any)
+      .set(setValues)
       .where(eq(sales.id, id))
       .returning();
     return updated;
@@ -602,8 +589,8 @@ export class DatabaseStorage implements IStorage {
     saleId: number,
     input: Omit<CreateSaleItemRequest, "saleId">,
   ): Promise<SaleItemResponse> {
-    const unitPrice = typeof (input as any).unitPrice === "number" ? (input as any).unitPrice : toNumber((input as any).unitPrice ?? 0);
-    const lineTotal = typeof (input as any).lineTotal === "number" ? (input as any).lineTotal : unitPrice * input.quantity;
+    const unitPrice = toNumber(input.unitPrice ?? 0);
+    const lineTotal = toNumber(input.lineTotal ?? unitPrice * input.quantity);
 
     const [created] = await db
       .insert(saleItems)
@@ -611,9 +598,9 @@ export class DatabaseStorage implements IStorage {
         saleId,
         productId: input.productId,
         quantity: input.quantity,
-        unitPrice: String(unitPrice),
-        lineTotal: String(lineTotal),
-      } as any)
+        unitPrice,
+        lineTotal,
+      })
       .returning();
 
     const existing = await this.getProduct(input.productId);
@@ -626,7 +613,7 @@ export class DatabaseStorage implements IStorage {
 
     const items = await this.listSaleItems(saleId);
     const newTotal = items.reduce((sum, it) => sum + toNumber(it.lineTotal), 0);
-    await db.update(sales).set({ totalAmount: String(newTotal) as any }).where(eq(sales.id, saleId));
+    await db.update(sales).set({ totalAmount: newTotal }).where(eq(sales.id, saleId));
 
     return created;
   }

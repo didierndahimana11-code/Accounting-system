@@ -11,13 +11,13 @@ import type {
 } from "@shared/schema";
 import { z } from "zod";
 
-function parseWithLogging<T>(schema: { safeParse: (d: unknown) => any }, data: unknown, label: string): T {
+function parseWithLogging<T extends z.ZodTypeAny>(schema: T, data: unknown, label: string): z.infer<T> {
   const result = schema.safeParse(data);
   if (!result.success) {
     console.error(`[Zod] ${label} validation failed:`, result.error.format());
     throw result.error;
   }
-  return result.data as T;
+  return result.data;
 }
 
 function buildQueryString(input?: Record<string, unknown>) {
@@ -57,7 +57,7 @@ export function useCreateCategory() {
       if (!res.ok) {
         if (res.status === 400) {
           const err = parseWithLogging(api.inventory.categories.create.responses[400], await res.json(), "inventory.categories.create.400");
-          throw new Error(err.message);
+          throw new Error((err as any).message);
         }
         throw new Error("Failed to create category");
       }
@@ -84,11 +84,11 @@ export function useUpdateCategory() {
       if (!res.ok) {
         if (res.status === 400) {
           const err = parseWithLogging(api.inventory.categories.update.responses[400], await res.json(), "inventory.categories.update.400");
-          throw new Error(err.message);
+          throw new Error((err as any).message);
         }
         if (res.status === 404) {
           const err = parseWithLogging(api.inventory.categories.update.responses[404], await res.json(), "inventory.categories.update.404");
-          throw new Error(err.message);
+          throw new Error((err as any).message);
         }
         throw new Error("Failed to update category");
       }
@@ -109,7 +109,7 @@ export function useDeleteCategory() {
       if (!res.ok) {
         if (res.status === 404) {
           const err = parseWithLogging(api.inventory.categories.delete.responses[404], await res.json(), "inventory.categories.delete.404");
-          throw new Error(err.message);
+          throw new Error((err as any).message);
         }
         throw new Error("Failed to delete category");
       }
@@ -147,7 +147,7 @@ export function useCreateSupplier() {
       if (!res.ok) {
         if (res.status === 400) {
           const err = parseWithLogging(api.inventory.suppliers.create.responses[400], await res.json(), "inventory.suppliers.create.400");
-          throw new Error(err.message);
+          throw new Error((err as any).message);
         }
         throw new Error("Failed to create supplier");
       }
@@ -174,11 +174,11 @@ export function useUpdateSupplier() {
       if (!res.ok) {
         if (res.status === 400) {
           const err = parseWithLogging(api.inventory.suppliers.update.responses[400], await res.json(), "inventory.suppliers.update.400");
-          throw new Error(err.message);
+          throw new Error((err as any).message);
         }
         if (res.status === 404) {
           const err = parseWithLogging(api.inventory.suppliers.update.responses[404], await res.json(), "inventory.suppliers.update.404");
-          throw new Error(err.message);
+          throw new Error((err as any).message);
         }
         throw new Error("Failed to update supplier");
       }
@@ -199,7 +199,7 @@ export function useDeleteSupplier() {
       if (!res.ok) {
         if (res.status === 404) {
           const err = parseWithLogging(api.inventory.suppliers.delete.responses[404], await res.json(), "inventory.suppliers.delete.404");
-          throw new Error(err.message);
+          throw new Error((err as any).message);
         }
         throw new Error("Failed to delete supplier");
       }
@@ -252,7 +252,7 @@ export function useCreateProduct() {
       if (!res.ok) {
         if (res.status === 400) {
           const err = parseWithLogging(api.inventory.products.create.responses[400], await res.json(), "inventory.products.create.400");
-          throw new Error(err.message);
+          throw new Error((err as any).message);
         }
         throw new Error("Failed to create product");
       }
@@ -279,11 +279,11 @@ export function useUpdateProduct() {
       if (!res.ok) {
         if (res.status === 400) {
           const err = parseWithLogging(api.inventory.products.update.responses[400], await res.json(), "inventory.products.update.400");
-          throw new Error(err.message);
+          throw new Error((err as any).message);
         }
         if (res.status === 404) {
           const err = parseWithLogging(api.inventory.products.update.responses[404], await res.json(), "inventory.products.update.404");
-          throw new Error(err.message);
+          throw new Error((err as any).message);
         }
         throw new Error("Failed to update product");
       }
@@ -304,7 +304,7 @@ export function useDeleteProduct() {
       if (!res.ok) {
         if (res.status === 404) {
           const err = parseWithLogging(api.inventory.products.delete.responses[404], await res.json(), "inventory.products.delete.404");
-          throw new Error(err.message);
+          throw new Error((err as any).message);
         }
         throw new Error("Failed to delete product");
       }
@@ -344,7 +344,7 @@ export function useCreateInventoryMovement() {
       if (!res.ok) {
         if (res.status === 400) {
           const err = parseWithLogging(api.inventory.movements.create.responses[400], await res.json(), "inventory.movements.create.400");
-          throw new Error(err.message);
+          throw new Error((err as any).message);
         }
         throw new Error("Failed to create movement");
       }

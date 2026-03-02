@@ -9,13 +9,13 @@ import type {
 } from "@shared/schema";
 import { z } from "zod";
 
-function parseWithLogging<T>(schema: { safeParse: (d: unknown) => any }, data: unknown, label: string): T {
+function parseWithLogging<T extends z.ZodTypeAny>(schema: T, data: unknown, label: string): z.infer<T> {
   const result = schema.safeParse(data);
   if (!result.success) {
     console.error(`[Zod] ${label} validation failed:`, result.error.format());
     throw result.error;
   }
-  return result.data as T;
+  return result.data;
 }
 
 function buildQueryString(input?: Record<string, unknown>) {
@@ -55,7 +55,7 @@ export function useCreateCustomer() {
       if (!res.ok) {
         if (res.status === 400) {
           const err = parseWithLogging(api.sales.customers.create.responses[400], await res.json(), "sales.customers.create.400");
-          throw new Error(err.message);
+          throw new Error((err as any).message);
         }
         throw new Error("Failed to create customer");
       }
@@ -82,11 +82,11 @@ export function useUpdateCustomer() {
       if (!res.ok) {
         if (res.status === 400) {
           const err = parseWithLogging(api.sales.customers.update.responses[400], await res.json(), "sales.customers.update.400");
-          throw new Error(err.message);
+          throw new Error((err as any).message);
         }
         if (res.status === 404) {
           const err = parseWithLogging(api.sales.customers.update.responses[404], await res.json(), "sales.customers.update.404");
-          throw new Error(err.message);
+          throw new Error((err as any).message);
         }
         throw new Error("Failed to update customer");
       }
@@ -107,7 +107,7 @@ export function useDeleteCustomer() {
       if (!res.ok) {
         if (res.status === 404) {
           const err = parseWithLogging(api.sales.customers.delete.responses[404], await res.json(), "sales.customers.delete.404");
-          throw new Error(err.message);
+          throw new Error((err as any).message);
         }
         throw new Error("Failed to delete customer");
       }
@@ -160,7 +160,7 @@ export function useCreateSale() {
       if (!res.ok) {
         if (res.status === 400) {
           const err = parseWithLogging(api.sales.sales.create.responses[400], await res.json(), "sales.sales.create.400");
-          throw new Error(err.message);
+          throw new Error((err as any).message);
         }
         throw new Error("Failed to create sale");
       }
@@ -187,11 +187,11 @@ export function useUpdateSale() {
       if (!res.ok) {
         if (res.status === 400) {
           const err = parseWithLogging(api.sales.sales.update.responses[400], await res.json(), "sales.sales.update.400");
-          throw new Error(err.message);
+          throw new Error((err as any).message);
         }
         if (res.status === 404) {
           const err = parseWithLogging(api.sales.sales.update.responses[404], await res.json(), "sales.sales.update.404");
-          throw new Error(err.message);
+          throw new Error((err as any).message);
         }
         throw new Error("Failed to update sale");
       }
@@ -212,7 +212,7 @@ export function useDeleteSale() {
       if (!res.ok) {
         if (res.status === 404) {
           const err = parseWithLogging(api.sales.sales.delete.responses[404], await res.json(), "sales.sales.delete.404");
-          throw new Error(err.message);
+          throw new Error((err as any).message);
         }
         throw new Error("Failed to delete sale");
       }
@@ -254,7 +254,7 @@ export function useAddSaleItem() {
       if (!res.ok) {
         if (res.status === 400) {
           const err = parseWithLogging(api.sales.sales.addItem.responses[400], await res.json(), "sales.sales.addItem.400");
-          throw new Error(err.message);
+          throw new Error((err as any).message);
         }
         throw new Error("Failed to add sale item");
       }

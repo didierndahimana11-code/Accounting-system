@@ -1,13 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@shared/routes";
 
-function parseWithLogging<T>(schema: { safeParse: (d: unknown) => any }, data: unknown, label: string): T {
+import { z } from "zod";
+
+function parseWithLogging<T extends z.ZodTypeAny>(schema: T, data: unknown, label: string): z.infer<T> {
   const result = schema.safeParse(data);
   if (!result.success) {
     console.error(`[Zod] ${label} validation failed:`, result.error.format());
     throw result.error;
   }
-  return result.data as T;
+  return result.data;
 }
 
 export function useDashboardSummary() {

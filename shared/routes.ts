@@ -78,7 +78,7 @@ export const api = {
         method: "POST" as const,
         path: "/api/finance/transactions" as const,
         input: insertTransactionSchema.extend({
-          amount: z.coerce.number(),
+          amount: z.coerce.number().min(0),
         }),
         responses: {
           201: z.custom<Transaction>(),
@@ -89,7 +89,7 @@ export const api = {
         method: "PUT" as const,
         path: "/api/finance/transactions/:id" as const,
         input: insertTransactionSchema.partial().extend({
-          amount: z.coerce.number().optional(),
+          amount: z.coerce.number().min(0).optional(),
         }),
         responses: {
           200: z.custom<Transaction>(),
@@ -216,10 +216,10 @@ export const api = {
         input: insertProductSchema.extend({
           categoryId: z.coerce.number().optional(),
           supplierId: z.coerce.number().optional(),
-          unitCost: z.coerce.number().optional(),
-          unitPrice: z.coerce.number().optional(),
-          stockQuantity: z.coerce.number().int().optional(),
-          reorderPoint: z.coerce.number().int().optional(),
+          unitCost: z.coerce.number().min(0).optional(),
+          unitPrice: z.coerce.number().min(0).optional(),
+          stockQuantity: z.coerce.number().int().min(0).optional(),
+          reorderPoint: z.coerce.number().int().min(0).optional(),
         }),
         responses: { 201: z.custom<Product>(), 400: errorSchemas.validation },
       },
@@ -229,10 +229,10 @@ export const api = {
         input: insertProductSchema.partial().extend({
           categoryId: z.coerce.number().optional(),
           supplierId: z.coerce.number().optional(),
-          unitCost: z.coerce.number().optional(),
-          unitPrice: z.coerce.number().optional(),
-          stockQuantity: z.coerce.number().int().optional(),
-          reorderPoint: z.coerce.number().int().optional(),
+          unitCost: z.coerce.number().min(0).optional(),
+          unitPrice: z.coerce.number().min(0).optional(),
+          stockQuantity: z.coerce.number().int().min(0).optional(),
+          reorderPoint: z.coerce.number().int().min(0).optional(),
         }),
         responses: {
           200: z.custom<Product>(),
@@ -264,7 +264,7 @@ export const api = {
         path: "/api/inventory/movements" as const,
         input: insertInventoryMovementSchema.extend({
           productId: z.coerce.number(),
-          quantity: z.coerce.number().int(),
+          quantity: z.coerce.number().int().min(1),
         }),
         responses: {
           201: z.custom<InventoryMovement>(),
@@ -326,7 +326,7 @@ export const api = {
         path: "/api/sales" as const,
         input: insertSaleSchema.extend({
           customerId: z.coerce.number().optional(),
-          totalAmount: z.coerce.number().optional(),
+          totalAmount: z.coerce.number().min(0).optional(),
         }),
         responses: { 201: z.custom<Sale>(), 400: errorSchemas.validation },
       },
@@ -335,7 +335,7 @@ export const api = {
         path: "/api/sales/:id" as const,
         input: insertSaleSchema.partial().extend({
           customerId: z.coerce.number().optional(),
-          totalAmount: z.coerce.number().optional(),
+          totalAmount: z.coerce.number().min(0).optional(),
         }),
         responses: {
           200: z.custom<Sale>(),
@@ -354,9 +354,9 @@ export const api = {
         input: insertSaleItemSchema.extend({
           saleId: z.coerce.number().optional(),
           productId: z.coerce.number(),
-          quantity: z.coerce.number().int(),
-          unitPrice: z.coerce.number().optional(),
-          lineTotal: z.coerce.number().optional(),
+          quantity: z.coerce.number().int().min(1),
+          unitPrice: z.coerce.number().min(0).optional(),
+          lineTotal: z.coerce.number().min(0).optional(),
         }),
         responses: { 201: z.custom<SaleItem>(), 400: errorSchemas.validation },
       },

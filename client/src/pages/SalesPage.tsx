@@ -157,7 +157,7 @@ export default function SalesPage() {
                 New sale
               </Button>
             </DialogTrigger>
-            <DialogContent className="rounded-3xl">
+            <DialogContent className="rounded-3xl max-h-[90vh] flex flex-col">
               <DialogHeader>
                 <DialogTitle className="text-2xl">{editSale ? "Edit sale" : "New sale"}</DialogTitle>
               </DialogHeader>
@@ -180,7 +180,7 @@ export default function SalesPage() {
                     toast({ title: "Save failed", description: (e as Error).message, variant: "destructive" });
                   }
                 })}
-                className="grid gap-4"
+                className="grid gap-4 overflow-y-auto flex-1"
                 data-testid="sales-sale-form"
               >
                 <div className="grid gap-2">
@@ -258,7 +258,7 @@ export default function SalesPage() {
                 Add customer
               </Button>
             </DialogTrigger>
-            <DialogContent className="rounded-3xl">
+            <DialogContent className="rounded-3xl max-h-[90vh] flex flex-col">
               <DialogHeader>
                 <DialogTitle className="text-2xl">{editCustomer ? "Edit customer" : "New customer"}</DialogTitle>
               </DialogHeader>
@@ -278,7 +278,7 @@ export default function SalesPage() {
                     toast({ title: "Save failed", description: (e as Error).message, variant: "destructive" });
                   }
                 })}
-                className="grid gap-4"
+                className="grid gap-4 overflow-y-auto flex-1"
                 data-testid="sales-customer-form"
               >
                 <div className="grid gap-2">

@@ -1,76 +1,76 @@
-import { pgTable, text, varchar, serial, integer, numeric, date } from "drizzle-orm/pg-core";
+import { sqliteTable, text, integer, real } from "drizzle-orm/sqlite-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const businessProfiles = pgTable("business_profiles", {
-  id: serial("id").primaryKey(),
+export const businessProfiles = sqliteTable("business_profiles", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
   name: text("name").notNull(),
-  currencyCode: varchar("currency_code", { length: 3 }).notNull().default("USD"),
+  currencyCode: text("currency_code").notNull().default("USD"),
 });
 
-export const categories = pgTable("categories", {
-  id: serial("id").primaryKey(),
+export const categories = sqliteTable("categories", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
   name: text("name").notNull(),
 });
 
-export const suppliers = pgTable("suppliers", {
-  id: serial("id").primaryKey(),
+export const suppliers = sqliteTable("suppliers", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
   name: text("name").notNull(),
   contactEmail: text("contact_email"),
   phone: text("phone"),
 });
 
-export const products = pgTable("products", {
-  id: serial("id").primaryKey(),
+export const products = sqliteTable("products", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
   name: text("name").notNull(),
   sku: text("sku").notNull().unique(),
   categoryId: integer("category_id"),
   supplierId: integer("supplier_id"),
-  unitCost: numeric("unit_cost", { precision: 12, scale: 2 }).notNull().default("0"),
-  unitPrice: numeric("unit_price", { precision: 12, scale: 2 }).notNull().default("0"),
+  unitCost: real("unit_cost").notNull().default(0),
+  unitPrice: real("unit_price").notNull().default(0),
   stockQuantity: integer("stock_quantity").notNull().default(0),
   reorderPoint: integer("reorder_point").notNull().default(0),
 });
 
-export const inventoryMovements = pgTable("inventory_movements", {
-  id: serial("id").primaryKey(),
+export const inventoryMovements = sqliteTable("inventory_movements", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
   productId: integer("product_id").notNull(),
-  movementType: varchar("movement_type", { length: 8 }).notNull(),
+  movementType: text("movement_type").notNull(),
   quantity: integer("quantity").notNull(),
   note: text("note"),
-  movementDate: date("movement_date").notNull(),
+  movementDate: text("movement_date").notNull(),
 });
 
-export const customers = pgTable("customers", {
-  id: serial("id").primaryKey(),
+export const customers = sqliteTable("customers", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
   name: text("name").notNull(),
   email: text("email"),
   phone: text("phone"),
 });
 
-export const sales = pgTable("sales", {
-  id: serial("id").primaryKey(),
-  saleDate: date("sale_date").notNull(),
+export const sales = sqliteTable("sales", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  saleDate: text("sale_date").notNull(),
   customerId: integer("customer_id"),
-  totalAmount: numeric("total_amount", { precision: 12, scale: 2 }).notNull().default("0"),
+  totalAmount: real("total_amount").notNull().default(0),
 });
 
-export const saleItems = pgTable("sale_items", {
-  id: serial("id").primaryKey(),
+export const saleItems = sqliteTable("sale_items", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
   saleId: integer("sale_id").notNull(),
   productId: integer("product_id").notNull(),
   quantity: integer("quantity").notNull(),
-  unitPrice: numeric("unit_price", { precision: 12, scale: 2 }).notNull().default("0"),
-  lineTotal: numeric("line_total", { precision: 12, scale: 2 }).notNull().default("0"),
+  unitPrice: real("unit_price").notNull().default(0),
+  lineTotal: real("line_total").notNull().default(0),
 });
 
-export const transactions = pgTable("transactions", {
-  id: serial("id").primaryKey(),
-  txnDate: date("txn_date").notNull(),
-  type: varchar("type", { length: 7 }).notNull(),
+export const transactions = sqliteTable("transactions", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  txnDate: text("txn_date").notNull(),
+  type: text("type").notNull(),
   category: text("category"),
   description: text("description"),
-  amount: numeric("amount", { precision: 12, scale: 2 }).notNull(),
+  amount: real("amount").notNull(),
 });
 
 export const insertBusinessProfileSchema = createInsertSchema(businessProfiles).omit({ id: true });

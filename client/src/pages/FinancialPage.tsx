@@ -155,14 +155,14 @@ export default function FinancialPage() {
             New transaction
           </Button>
         </DialogTrigger>
-        <DialogContent className="rounded-3xl">
+        <DialogContent className="rounded-3xl max-h-[90vh] flex flex-col">
           <DialogHeader>
             <DialogTitle className="text-2xl">New transaction</DialogTitle>
           </DialogHeader>
 
           <form
             onSubmit={form.handleSubmit(onCreate)}
-            className="grid gap-4"
+            className="grid gap-4 overflow-y-auto flex-1"
             data-testid="finance-create-form"
           >
             <div className="grid gap-2">
@@ -444,12 +444,12 @@ export default function FinancialPage() {
 
           {/* Edit dialog */}
           <Dialog open={editOpen} onOpenChange={(v) => { setEditOpen(v); if (!v) setEditTxn(null); }}>
-            <DialogContent className="rounded-3xl">
+            <DialogContent className="rounded-3xl max-h-[90vh] flex flex-col">
               <DialogHeader>
                 <DialogTitle className="text-2xl">Edit transaction</DialogTitle>
               </DialogHeader>
 
-              <form onSubmit={editForm.handleSubmit(onEdit)} className="grid gap-4" data-testid="finance-edit-form">
+              <form onSubmit={editForm.handleSubmit(onEdit)} className="grid gap-4 overflow-y-auto flex-1" data-testid="finance-edit-form">
                 <div className="grid gap-2">
                   <Label htmlFor="e-txnDate">Date</Label>
                   <Input
